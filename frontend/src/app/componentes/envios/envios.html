@@ -1,0 +1,98 @@
+<section class="envios-vista" aria-labelledby="titulo-envios">
+  <div class="envios-cabecera">
+    <div>
+      <span class="seccion-etiqueta">OPERACIÓN</span>
+      <h2 id="titulo-envios">Paquetes</h2>
+      <p>Registro y consulta de paquetes.</p>
+    </div>
+  </div>
+  @if (puedeCrear()) {
+    <form class="envio-formulario" [formGroup]="formulario" (ngSubmit)="guardar()">
+      <header class="formulario-cabecera">
+        <div>
+          <h3>{{ envioEnEdicion() ? 'Editar paquete' : 'Registrar paquete' }}</h3>
+          <small>{{ envioEnEdicion()?.numeroGuia || 'Datos de la encomienda' }}</small>
+        </div>
+      </header>
+      <label class="campo-envio"
+        ><span class="campo-etiqueta">Remitente</span
+        ><input pInputText formControlName="nombreRemitente" placeholder="Nombre del remitente"
+      />@if (campoInvalido('nombreRemitente')) {<small class="error-campo">{{ mensajesValidacion['nombreRemitente'] }}</small>}</label>
+      <label class="campo-envio"
+        ><span class="campo-etiqueta">Teléfono del remitente</span
+        ><input pInputText formControlName="telefonoRemitente" placeholder="Número de teléfono"
+      />@if (campoInvalido('telefonoRemitente')) {<small class="error-campo">{{ mensajesValidacion['telefonoRemitente'] }}</small>}</label>
+      <label class="campo-envio"
+        ><span class="campo-etiqueta">Destinatario</span
+        ><input
+          pInputText
+          formControlName="nombreDestinatario"
+          placeholder="Nombre del destinatario"
+      />@if (campoInvalido('nombreDestinatario')) {<small class="error-campo">{{ mensajesValidacion['nombreDestinatario'] }}</small>}</label>
+      <label class="campo-envio"
+        ><span class="campo-etiqueta">Teléfono del destinatario</span
+        ><input pInputText formControlName="telefonoDestinatario" placeholder="Número de teléfono"
+      />@if (campoInvalido('telefonoDestinatario')) {<small class="error-campo">{{ mensajesValidacion['telefonoDestinatario'] }}</small>}</label>
+      <label class="campo-envio"
+        ><span class="campo-etiqueta">Contenido</span
+        ><input pInputText formControlName="descripcion" placeholder="Descripción del contenido"
+      />@if (campoInvalido('descripcion')) {<small class="error-campo">{{ mensajesValidacion['descripcion'] }}</small>}</label>
+      <label class="campo-envio"
+        ><span class="campo-etiqueta">Cantidad de paquetes</span
+        ><input pInputText type="number" formControlName="cantidadPaquetes" min="1"
+      />@if (campoInvalido('cantidadPaquetes')) {<small class="error-campo">{{ mensajesValidacion['cantidadPaquetes'] }}</small>}</label>
+      <div class="envio-acciones">
+        @if (envioEnEdicion()) {
+          <button class="boton-secundario" type="button" (click)="cancelarEdicion()">Cancelar</button>
+        }
+        <button class="boton-registrar" type="submit" [disabled]="guardando()">
+          <span>{{ guardando() ? 'Guardando...' : envioEnEdicion() ? 'Guardar cambios' : 'Registrar paquete' }}</span>
+        </button>
+      </div>
+    </form>
+  }
+  @if (mensaje()) {
+    <p class="mensaje-envios" role="alert">{{ mensaje() }}</p>
+  }
+  <div class="envios-lista">
+    <h3>Paquetes registrados</h3>
+    @if (cargando()) {
+      <p class="lista-vacia">Cargando paquetes...</p>
+    } @else if (envios().length === 0) {
+      <p class="lista-vacia">No hay paquetes registrados.</p>
+    }
+    @for (envio of enviosPagina(); track envio.envioId) {
+      <article class="envio-item">
+        <div>
+          <strong>{{ envio.numeroGuia }}</strong
+          ><app-codigo-barras [valor]="envio.numeroGuia" />
+          <span>{{ envio.descripcion }} · {{ envio.nombreUsuario }}</span
+          ><small
+            >{{ envio.nombreDestinatario }} · {{ envio.cantidadPaquetes }}
+            {{ envio.cantidadPaquetes === 1 ? 'paquete' : 'paquetes' }} ·
+            {{ nombreEstado(envio.estadoActual) }}</small
+          >
+        </div>
+        <small>En posesión de: {{ envio.enPosesion }}</small>
+        <div class="envio-item-acciones">
+          <button class="boton-imprimir" type="button" (click)="imprimirGuia(envio)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4V9h16v9h-3M7 14h10v7H7z"/><path d="M16.5 11.5h.01"/></svg>Imprimir guía</button>
+          @if (puedeEditar(envio)) {
+            <button type="button" (click)="editar(envio)">Editar</button>
+            <button class="eliminar" type="button" (click)="eliminar(envio)">Eliminar</button>
+          }
+          @if (puedeAnular(envio)) {
+            <button class="eliminar" type="button" (click)="anular(envio)">Anular</button>
+          }
+        </div>
+      </article>
+    }
+    @if (envios().length > 10) {
+      <app-paginador
+            [totalRegistros]="envios().length"
+            [primerRegistro]="primerRegistro()"
+            [registrosPorPagina]="registrosPorPagina()"
+            (cambiar)="cambiarPagina($event)"
+          />
+    }
+  </div>
+</section>
