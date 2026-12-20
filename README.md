@@ -27,6 +27,21 @@ flowchart LR
 4. Backend: copiar `backend/.env.example` a `backend/.env`, completar los valores y ejecutar `npm ci && npm run admin:inicializar && npm run dev`. La cuenta inicial debe cambiar su contraseña temporal en el primer inicio de sesión.
 5. Frontend: `cd frontend && npm ci && npm start` y abrir `http://localhost:4200`.
 
+## Publicación
+
+La versión de demostración se publica con datos ficticios, sin información de la empresa:
+
+- **Base de datos:** Azure SQL Database. Con las variables `SQL_*` apuntando a ella,
+  `cd backend && node scripts/preparar-base-datos.mjs` crea las tablas
+  (scripts 002 a 014) y `npm run admin:inicializar` crea el administrador inicial.
+- **API y sitio:** Render, con el archivo `render.yaml` (Blueprint). El sitio reenvía
+  `/api/*` a la API, de modo que el navegador trabaja con un solo origen, y aplica
+  las cabeceras de seguridad (HSTS, CSP, `X-Frame-Options`, `X-Content-Type-Options`,
+  `Referrer-Policy`, `Permissions-Policy`).
+- Las credenciales se cargan en Render como variables de entorno; no se guardan en el repositorio.
+
+En desarrollo, `ng serve` reenvía `/api` a `http://localhost:3000` (`frontend/proxy.conf.json`).
+
 ## Calidad y entrega continua
 
 El flujo `.github/workflows/ci.yml` se ejecuta en cada push a `main` y en cada pull request:

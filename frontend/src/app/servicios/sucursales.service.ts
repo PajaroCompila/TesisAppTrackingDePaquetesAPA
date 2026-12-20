@@ -4,7 +4,7 @@ import type { CatalogoUbicaciones, DatosSucursal, Sucursal } from '../modelos/su
 
 @Injectable({ providedIn: 'root' })
 export class ServicioSucursales {
-  private readonly url = 'http://localhost:3000/api/sucursales';
+  private readonly url = '/api/sucursales';
   private readonly opciones = {
     withCredentials: true,
   };
@@ -16,7 +16,7 @@ export class ServicioSucursales {
   }
 
   listarUbicaciones() {
-    return this.http.get<CatalogoUbicaciones>('http://localhost:3000/api/ubicaciones', this.opciones);
+    return this.http.get<CatalogoUbicaciones>('/api/ubicaciones', this.opciones);
   }
 
   crear(datos: DatosSucursal) {
