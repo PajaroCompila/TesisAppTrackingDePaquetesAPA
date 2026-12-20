@@ -4,41 +4,10 @@
 # de sesión (SameSite=Strict) funciona sin cambios.
 # La base de datos es SQL Server en Azure SQL Database; sus datos se cargan en Render
 # como variables de entorno (sync: false), nunca en el repositorio.
+# Por ahora solo se publica el sitio: la API necesita la base de datos en Azure SQL,
+# que todavía no está creada. Para publicarla, quitar los comentarios del servicio
+# apptracking-api y de la regla /api/* del sitio.
 services:
-  - type: web
-    name: apptracking-api
-    runtime: node
-    plan: free
-    rootDir: backend
-    buildCommand: npm ci && npm run build
-    startCommand: npm start
-    healthCheckPath: /api/salud
-    envVars:
-      - key: NODE_VERSION
-        value: "22"
-      - key: NODE_ENV
-        value: production
-      - key: PUERTO_BACKEND
-        value: "10000"
-      - key: ORIGEN_FRONTEND
-        sync: false
-      - key: SQL_SERVIDOR
-        sync: false
-      - key: SQL_BASE_DATOS
-        sync: false
-      - key: SQL_USUARIO
-        sync: false
-      - key: SQL_CONTRASENA
-        sync: false
-      - key: SQL_PUERTO
-        value: "1433"
-      - key: SQL_CIFRAR
-        value: "true"
-      - key: TOKEN_SECRETO
-        generateValue: true
-      - key: TOKEN_DURACION
-        value: 8h
-
   - type: web
     name: apptracking
     runtime: static
@@ -49,10 +18,10 @@ services:
       - key: NODE_VERSION
         value: "22"
     routes:
-      # Si Render asigna a la API otra dirección, cambiarla aquí.
-      - type: rewrite
-        source: /api/*
-        destination: https://apptracking-api.onrender.com/api/*
+      # Al publicar la API, agregar antes de la regla siguiente:
+      # - type: rewrite
+      #   source: /api/*
+      #   destination: https://apptracking-api.onrender.com/api/*
       - type: rewrite
         source: /*
         destination: /index.html
@@ -78,3 +47,38 @@ services:
       - path: /*
         name: Cross-Origin-Opener-Policy
         value: same-origin
+
+# Servicio de la API, pendiente de la base de datos:
+#   - type: web
+#     name: apptracking-api
+#     runtime: node
+#     plan: free
+#     rootDir: backend
+#     buildCommand: npm ci && npm run build
+#     startCommand: npm start
+#     healthCheckPath: /api/salud
+#     envVars:
+#       - key: NODE_VERSION
+#         value: "22"
+#       - key: NODE_ENV
+#         value: production
+#       - key: PUERTO_BACKEND
+#         value: "10000"
+#       - key: ORIGEN_FRONTEND
+#         sync: false
+#       - key: SQL_SERVIDOR
+#         sync: false
+#       - key: SQL_BASE_DATOS
+#         sync: false
+#       - key: SQL_USUARIO
+#         sync: false
+#       - key: SQL_CONTRASENA
+#         sync: false
+#       - key: SQL_PUERTO
+#         value: "1433"
+#       - key: SQL_CIFRAR
+#         value: "true"
+#       - key: TOKEN_SECRETO
+#         generateValue: true
+#       - key: TOKEN_DURACION
+#         value: 8h
