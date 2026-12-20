@@ -18,7 +18,7 @@ export interface Recepcion {
 }
 @Injectable({ providedIn: 'root' })
 export class ServicioRecepciones {
-  private url = 'http://localhost:3000/api/recepciones';
+  private url = '/api/recepciones';
   private opciones = { withCredentials: true };
   constructor(private http: HttpClient) {}
   listar() {

@@ -3,7 +3,7 @@ import { Injectable, signal } from '@angular/core';
 import { catchError, map, Observable, of, tap } from 'rxjs';
 import type { IdentidadAutenticada } from '../modelos/sesion';
 
-const API = 'http://localhost:3000/api';
+const API = '/api';
 @Injectable({ providedIn: 'root' })
 export class ServicioSesion {
   readonly usuario = signal<IdentidadAutenticada | null>(null);

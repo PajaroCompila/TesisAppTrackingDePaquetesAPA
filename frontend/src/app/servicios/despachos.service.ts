@@ -4,7 +4,7 @@ import type { DatosDespacho, Despacho, DespachoRecibido, PaqueteParaDespacho } f
 
 @Injectable({ providedIn: 'root' })
 export class ServicioDespachos {
-  private readonly url = 'http://localhost:3000/api/despachos';
+  private readonly url = '/api/despachos';
   private readonly opciones = { withCredentials: true };
 
   constructor(private readonly http: HttpClient) {}
@@ -22,7 +22,7 @@ export class ServicioDespachos {
   }
 
   listarRecibidos() {
-    return this.http.get<DespachoRecibido[]>('http://localhost:3000/api/seguimiento/despachos/recibidos', this.opciones);
+    return this.http.get<DespachoRecibido[]>('/api/seguimiento/despachos/recibidos', this.opciones);
   }
 
   crear(datos: DatosDespacho) {
